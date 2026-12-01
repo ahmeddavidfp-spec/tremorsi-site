@@ -13,3 +13,8 @@ crons = ["0 4 * * 1"]
 [[kv_namespaces]]
 binding = "AGENDA"
 id = "0ea9ff300af54ffc8c46d4bd5f63325a"
+
+# Espace KV commun des interrupteurs Scribeo : la tâche planifiée y lit sa mise en pause (clé « tache:<nom> »).
+[[kv_namespaces]]
+binding = "MAINT"
+id = "c45395e1f7db4e72988e90924c650d15"

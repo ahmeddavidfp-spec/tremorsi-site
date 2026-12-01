@@ -30,6 +30,12 @@ const DEFAULT_WEEK = {
   6: { lieu: "En événement - l'adresse est sur Instagram", heures: '' },
 };
 
+// Pause pilotée depuis Scribeo Boarding (page Technique) : si la clé « tache:tremorsi-agenda » de l'espace KV commun vaut
+// "pause", la tâche planifiée ne fait rien. Lecture ratée ou liaison absente : la tâche tourne normalement.
+async function enPause(env) {
+  try { return !!env.MAINT && (await env.MAINT.get('tache:tremorsi-agenda')) === 'pause'; } catch (_) { return false; }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -48,6 +54,7 @@ export default {
   },
   // Cron hebdomadaire : rafraîchit le flux Instagram, et prévient si ça échoue
   async scheduled(event, env, ctx) {
+    if (await enPause(env)) return;
     ctx.waitUntil((async () => {
       const res = await refreshInstagram(env);
       if (env.IG_TOKEN) await refreshIgToken(env);
